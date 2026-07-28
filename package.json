@@ -1,0 +1,13 @@
+{
+  "name": "jml-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page for JML Connection Inc — Miami Lakes retail store",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

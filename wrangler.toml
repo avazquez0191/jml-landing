@@ -1,0 +1,7 @@
+name = "jml-landing"
+compatibility_date = "2026-07-28"
+
+# Assets-only Worker: Cloudflare serves ./public directly, no Worker script needed.
+[assets]
+directory = "./public"
+not_found_handling = "404-page"
