@@ -53,19 +53,25 @@ The site already ships with everything Google needs on our side:
   postal address, so Google can treat it as a local business
 - `<link rel="canonical">`, Open Graph tags, and `max-image-preview:large`
 
-### Step 0 — set the real domain first
+### Step 0 — domain
 
-**Do this before submitting anything.** Everything above hardcodes the
-placeholder `https://jmlconnection.com`. A sitemap whose URLs don't match the
-site you verify will be rejected.
+The live domain is **https://jmlconnection.com** (confirmed serving this site,
+apex only — no `www`). All URLs in `sitemap.xml`, `robots.txt`, the canonical
+tag, and the JSON-LD already use it, so nothing needs changing.
+
+If the domain ever moves:
 
 ```bash
-npm run set-domain https://your-real-domain.com
+npm run set-domain https://new-domain.com
 npm run deploy
 ```
 
-(Then update the `CURRENT` constant at the top of `scripts/set-domain.mjs` so
-the script stays usable for the next change.)
+Then update the `CURRENT` constant at the top of `scripts/set-domain.mjs` so the
+script stays usable for the next change.
+
+> Note: `www.jmlconnection.com` does not resolve. Add a proxied `CNAME` for
+> `www` → `jmlconnection.com` in Cloudflare plus a redirect to the apex, and
+> make sure the Search Console property is the **non-www** `https://` version.
 
 ### Step 1 — verify ownership in Google Search Console
 
@@ -83,8 +89,31 @@ the script stays usable for the next change.)
 
 ### Step 2 — submit the sitemap
 
-In Search Console → **Sitemaps** → enter `sitemap.xml` → Submit. Status should
-move to "Success" within a day.
+In Search Console → **Indexing** → **Sitemaps**.
+
+This property is a **Domain property** (`jmlconnection.com`, DNS-verified, shown
+with a globe icon). Domain properties require the **full URL**:
+
+```
+https://jmlconnection.com/sitemap.xml
+```
+
+Entering just `sitemap.xml` there fails with "Invalid sitemap address / Please
+enter a valid path to a sitemap in your site". The bare-path form applies only
+to **URL-prefix** properties, where the domain is shown as fixed grey text
+before the input.
+
+Status should move to "Success" showing 1 discovered URL. A fresh submission
+often sits on **"Couldn't fetch"** for 1–3 days before being processed — that is
+usually a queue state, not an error. Confirm with **URL inspection → Test live
+URL** on the homepage, which fetches from Google's own infrastructure.
+
+If it is still "Couldn't fetch" after a few days, the cause is most likely
+Cloudflare blocking Googlebot by IP:
+
+- **Security → Bots → Bot Fight Mode** — turn off (challenges Googlebot)
+- **Security → WAF** — check custom rules and country blocks
+- **Security → Settings** — Security Level must not be "I'm Under Attack"
 
 ### Step 3 — request indexing
 
